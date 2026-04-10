@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> TIME </title>
+    <style>
+        /* إعدادات عامة */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* حاوية الخلفية المتحركة */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -100px;
+            background-color: rgba(255, 255, 255, 0.6);
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            margin: 0 10px;
+            transform: rotate(-45deg);
+            animation: float Up 10s linear infinite;
+        }
+
+        .heart::before, .heart::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: inherit;
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -15px; left: 0; }
+        .heart::after { left: 15px; top: 0; }
+
+        @keyframes floatUp {
+            0% { transform: rotate(-45deg) translateY(0) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 0.8; }
+            100% { transform: rotate(-45deg) translateY(-120vh) scale(1.2); opacity: 0; }
+        }
+
+        /* المربع الانسيابي */
+        .glass-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 450px;
+        }
+
+        h2 {
+            color: #d63384;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        .counter-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .counter-item {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 15px 5px;
+            border-radius: 15px;
+        }
+
+        .counter-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #b0005d;
+        }
+
+        .counter-label {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-container" id="hearts"></div>
+
+    <div class="glass-card">
+        <h2> ❤️ </h2>
+        <div class="counter-grid">
+            <div class="counter-item">
+                <span class="counter-value" id="days">0</span>
+                <span class="counter-label">Day</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-value" id="hours">0</span>
+                <span class="counter-label">Hour</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-value" id="minutes">0</span>
+                <span class="counter-label">Minute</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-value" id="seconds">0</span>
+                <span class="counter-label">Seconde</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // إنشاء القلوب بشكل عشوائي
+        function createHeart() {
+            const container = document.getElementById('hearts');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (Math.random() * 5 + 5) + "s";
+            heart.style.opacity = Math.random();
+            
+            const size = Math.random() * 20 + 10;
+            heart.style.width = size + "px";
+            heart.style.height = size + "px";
+
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 10000);
+        }
+
+        setInterval(createHeart, 400);
+
+        // وظيفة العداد التصاعدي
+        const startDate = new Date("March 20, 2026 00:00:00").getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            const difference = now - startDate;
+
+            // حساب الوقت
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            // تحديث العناصر (إذا كان التاريخ قد مرّ)
+            if (difference > 0) {
+                document.getElementById("days").innerText = days;
+                document.getElementById("hours").innerText = hours;
+                document.getElementById("minutes").innerText = minutes;
+                document.getElementById("seconds").innerText = seconds;
+            } else {
+                // في حال لم يأتِ التاريخ بعد
+                document.getElementById("days").innerText = "0";
+                document.querySelector("h2").innerText = "العد التنازلي للبداية...";
+            }
+        }
+
+        setInterval(updateCounter, 1000);
+        updateCounter();
+    </script>
+</body>
+</html>
